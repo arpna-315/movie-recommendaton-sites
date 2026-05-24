@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Recommendations</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    min-width: 100vw;
+    height: 100%;
+    width: 100%;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #13143b 0%, #252767 50%, #2487a8 98%);
+    background-attachment: fixed;
+    position: relative;
+    color: #e3e6ef;
+    overflow-y: auto;
+    display: block;
+  }
+  body::before {
+    content: "";
+    pointer-events: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      rgba(255,255,255,0.04) 0,
+      rgba(255,255,255,0.04) 6px,
+      rgba(255, 174, 246, 0.05) 6px,
+      rgba(114,39,232,0.07) 12px
+    );
+    z-index: 0;
+    filter: blur(25px);
+  }
+  .container {
+    box-sizing: border-box;
+    width: 100vw;
+    min-height: 100vh;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 41px 3vw 34px 3vw;
+    border-radius: 0;
+    background: rgba(34, 40, 69, 0.57);
+    box-shadow: 0 8px 40px 0 rgba(26, 20, 53, 0.42), 0 1px 3px 0 #0c0a1c33;
+    backdrop-filter: blur(34px) saturate(170%);
+    -webkit-backdrop-filter: blur(34px) saturate(170%);
+    border: 0 solid rgba(200, 200, 255, 0.11);
+    text-align: center;
+    color: #e3e6ef;
+    user-select: none;
+    z-index: 1;
+    animation: floatGlass 7s ease-in-out infinite;
+  }
+  @keyframes floatGlass {
+    0%, 100% {
+      transform: none;
+    }
+    50% {
+      transform: none;
+    }
+  }
+  h1 {
+    font-size: 2.35rem;
+    margin-bottom: 38px;
+    color: #b11518;
+    font-weight: 900;
+    text-shadow: 0 2px 20px #a1ffea, 0 1px 0 #111;
+    word-break: break-word;
+    letter-spacing: 1.5px;
+  }
+  .recommend-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 24px 0;
+    width: 100%;
+    max-width: 700px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    align-items: center;
+  }
+  .recommend-list li {
+    background: linear-gradient(125deg, #232644 60%, #31496b 100%);
+    color: #faf8ff;
+    font-size: 1.22rem;
+    font-weight: 700;
+    padding: 18px 24px;
+    border-radius: 22px;
+    box-shadow: 0 3px 18px #3ba1ff24;
+    margin: 0;
+    transition: background 0.35s, transform 0.2s, box-shadow 0.2s;
+    border: 1px solid #31496b;
+    letter-spacing: 0.5px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 682px;
+    gap: 16px;
+  }
+  .recommend-list li:hover {
+    background: linear-gradient(120deg, #31496b 60%, #232644 100%);
+    box-shadow: 0 7px 37px #35edeb44;
+    color: #b30816;
+    transform: scale(1.03);
+  }
+  .movie-title {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #af0707;
+    font-weight: 600;
+    font-size: 1.21rem;
+    letter-spacing: 0.6px;
+  }
+  .feedback-group {
+    display: flex;
+    gap: 12px;
+    min-width: 96px;
+    justify-content: flex-end;
+  }
+  .feedback-btn {
+    background: linear-gradient(135deg, #27284b 25%, #31496b 100%);
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    border: none;
+    box-shadow: 0 2px 8px #0c0a1c66;
+    cursor: pointer;
+    font-size: 1.28rem;
+    color: #9a0a0a;
+    transition: background 0.23s, transform 0.2s, color 0.23s, box-shadow 0.2s;
+    outline: none;
+    margin-left: 6px;
+    margin-right: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid transparent;
+  }
+  .feedback-btn.like.active {
+    background: linear-gradient(120deg, #00f263 60%, #31496b 100%);
+    color: #88fa72;
+    border-color: #04efef;
+    transform: scale(1.15);
+    box-shadow: 0 2px 18px #00f26344;
+  }
+  .feedback-btn.dislike.active {
+    background: linear-gradient(120deg, #ff6961 60%, #31496b 100%);
+    color: #ff6961;
+    border-color: #8b0e1c;
+    transform: scale(1.15);
+    box-shadow: 0 2px 18px #ffcbcb33;
+  }
+  .feedback-btn:hover {
+    background: #1e1e33;
+    color: #890808;
+    box-shadow: 0 3px 14px #ffd43b66;
+    transform: scale(1.1);
+  }
+  .btn {
+    display: inline-block;
+    margin-top: 20px;
+    background: linear-gradient(135deg, #900709, #31496b);
+    color: #13143b;
+    font-weight: 800;
+    font-size: 1.13rem;
+    padding: 16px 44px;
+    border-radius: 32px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 10px 40px #970505cc;
+    transition: background 0.4s, transform 0.3s, box-shadow 0.3s, color 0.2s;
+    text-decoration: none;
+    user-select: none;
+  }
+  .btn:hover {
+    background: linear-gradient(135deg, #35edeb, #31496b);
+    box-shadow: 0 17px 50px #35edebcc;
+    transform: scale(1.07);
+    color: #740505;
+  }
+  @media (max-width: 800px) {
+    .container {
+      padding: 13px 2vw 16px 2vw;
+      border-radius: 0;
+    }
+    .recommend-list li {
+      font-size: 1rem;
+      padding: 12px 8px;
+    }
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 13px;
+    }
+    .btn {
+      font-size: 1rem;
+      padding: 11px 28px;
+    }
+    .feedback-btn {
+      width: 30px;
+      height: 30px;
+      font-size: 1rem;
+    }
+  }
+</style>
+</head>
+<body>
+  <canvas id="bg-constellations" style="position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;pointer-events:none;"></canvas>
+  <div class="container">
+    <h1>🍿 Top 5 Recommendations for "<span style="color:#9f0c0c">{{ movie }}</span>"</h1>
+    <ul class="recommend-list">
+      {% for rec in recommendations %}
+        <li>
+          <span class="movie-title">{{ rec }}</span>
+          <span class="feedback-group">
+            <button class="feedback-btn like" type="button" title="Like this movie" aria-label="Like">&#128077;</button>
+            <button class="feedback-btn dislike" type="button" title="Dislike this movie" aria-label="Dislike">&#128078;</button>
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+    <a href="/" class="btn">🔙 Back</a>
+  </div>
+  <script>
+    // Constellation animation
+    const canvas = document.getElementById("bg-constellations");
+    const ctx = canvas.getContext("2d");
+    let w = window.innerWidth, h = window.innerHeight;
+    canvas.width=w; canvas.height=h;
+    const points=[];
+    for(let i=0;i<33;i++){
+      points.push({
+        x:Math.random()*w, y:Math.random()*h,
+        dx:(Math.random()-0.5)*0.5, dy:(Math.random()-0.5)*0.5,
+        r:Math.random()*4.5 + 2,
+        color:['#ffd43b','#38c7ff','#35edeb','rgba(114,39,232,0.8)'][Math.floor(Math.random()*4)]
+      });
+    }
+    function anim(){
+      ctx.clearRect(0,0,w,h);
+      for(let i=0; i<points.length;i++){
+        let p=points[i];
+        p.x+=p.dx; p.y+=p.dy;
+        if(p.x<w*0.08 || p.x>w*0.92) p.dx*=-1;
+        if(p.y<h*0.10 || p.y>h*0.90) p.dy*=-1;
+        // draw point
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fillStyle=p.color;
+        ctx.shadowBlur=18;
+        ctx.shadowColor=p.color;
+        ctx.globalAlpha=0.5;
+        ctx.fill();
+        ctx.restore();
+        // lines
+        for(let j=i+1;j<points.length;j++){
+          const q=points[j];
+          const dist=Math.hypot(p.x-q.x, p.y-q.y);
+          if(dist<130){
+            ctx.save();
+            ctx.strokeStyle=p.color;
+            ctx.globalAlpha=0.10 + 0.20*(1-dist/130);
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(q.x, q.y);
+            ctx.lineWidth=2-p.r/3;
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+      requestAnimationFrame(anim);
+    }
+    anim();
+    window.addEventListener("resize",()=>{w=window.innerWidth;h=window.innerHeight;canvas.width=w;canvas.height=h;});
+    
+    // Feedback button logic
+    document.querySelectorAll('.recommend-list li').forEach(function(li) {
+      const likeBtn = li.querySelector('.feedback-btn.like');
+      const dislikeBtn = li.querySelector('.feedback-btn.dislike');
+      likeBtn.addEventListener('click', function() {
+        likeBtn.classList.toggle('active');
+        if(likeBtn.classList.contains('active')) {
+          dislikeBtn.classList.remove('active');
+        }
+      });
+      dislikeBtn.addEventListener('click', function() {
+        dislikeBtn.classList.toggle('active');
+        if(dislikeBtn.classList.contains('active')) {
+          likeBtn.classList.remove('active');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
